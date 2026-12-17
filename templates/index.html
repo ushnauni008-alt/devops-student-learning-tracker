@@ -1,46 +1,349 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
     <title>DevOps Student Learning Tracker</title>
-    <link rel="stylesheet" href="/static/style.css">
+
+    <link
+        rel="stylesheet"
+        href="/static/style.css"
+    >
 </head>
+
 
 <body>
 
-    <h1>DevOps Student Learning Tracker</h1>
+{% if not student_name %}
 
-    <form action="/progress" method="post">
+<div class="login-page">
 
-        <label>Student Name:</label>
-        <input type="text" name="student_name">
+    <div class="login-box">
 
-        <h2>Docker</h2>
+        <h1>
+            DevOps Student Learning Tracker
+        </h1>
 
-        <label>
-            <input type="checkbox" name="learned">
-            Learned
-        </label>
+        <p>
+            Track your learning, hands-on practice
+            and interview preparation.
+        </p>
 
-        <label>
-            <input type="checkbox" name="concept_clear">
-            Concept Clear
-        </label>
 
-        <label>
-            <input type="checkbox" name="hands_on">
-            Hands-on Done
-        </label>
+        <form
+            action="/select-student"
+            method="post"
+        >
 
-        <label>
-            <input type="checkbox" name="interview_ready">
-            Interview Prepared
-        </label>
+            <label>
+                Student Name
+            </label>
 
-        <br><br>
+            <input
+                type="text"
+                name="student_name"
+                placeholder="Enter your name"
+                required
+            >
 
-        <button type="submit">Save Progress</button>
+            <button type="submit">
+                Open Learning Tracker
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+{% else %}
+
+
+<header class="top-header">
+
+    <div>
+
+        <h1>
+            DevOps Student Learning Tracker
+        </h1>
+
+        <p>
+            Current Student:
+            <strong>{{ student_name }}</strong>
+        </p>
+
+    </div>
+
+
+    <form
+        action="/change-student"
+        method="post"
+    >
+
+        <button
+            type="submit"
+            class="secondary-button"
+        >
+            Change Student
+        </button>
 
     </form>
 
+</header>
+
+
+
+<main class="container">
+
+
+    <!-- ==========================================
+         LEARNING SUMMARY
+    =========================================== -->
+
+    <section class="summary-section">
+
+        <h2>
+            Learning Summary
+        </h2>
+
+
+        <div class="summary-table-wrapper">
+
+            <table class="summary-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Overall Progress
+                        </th>
+
+                        <th>
+                            Hands-on
+                        </th>
+
+                        <th>
+                            Interview Readiness
+                        </th>
+
+                        <th>
+                            Topics Started
+                        </th>
+
+                        <th>
+                            Topics Completed
+                        </th>
+
+                        <th>
+                            Need Help
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    <tr>
+
+                        <td class="summary-value">
+                            {{ overall_progress }}%
+                        </td>
+
+                        <td class="summary-value">
+                            {{ hands_on_progress }}%
+                        </td>
+
+                        <td class="summary-value">
+                            {{ interview_readiness }}%
+                        </td>
+
+                        <td class="summary-value">
+                            {{ topics_started }}
+                            /
+                            {{ total_topics }}
+                        </td>
+
+                        <td class="summary-value">
+                            {{ topics_completed }}
+                        </td>
+
+                        <td class="summary-value">
+                            {{ need_help_count }}
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- ==========================================
+         MAIN TOPIC PROGRESS
+    =========================================== -->
+
+    <section class="topic-section">
+
+        <div class="section-heading">
+
+            <h2>
+                DevOps Learning Roadmap
+            </h2>
+
+            <p>
+                Open any topic to update your detailed learning progress.
+            </p>
+
+        </div>
+
+
+        <div class="table-wrapper">
+
+            <table class="progress-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th class="number-column">
+                            #
+                        </th>
+
+                        <th>
+                            Main Topic
+                        </th>
+
+                        <th>
+                            Progress
+                        </th>
+
+                        <th>
+                            Status
+                        </th>
+
+                        <th class="action-column">
+                            Action
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                {% for topic in topic_progress %}
+
+                    <tr>
+
+                        <td class="number-column">
+                            {{ loop.index }}
+                        </td>
+
+
+                        <td>
+
+                            <strong class="topic-name">
+                                {{ topic.name }}
+                            </strong>
+
+                        </td>
+
+
+                        <td>
+
+                            <div class="progress-cell">
+
+                                <div class="progress-track">
+
+                                    <div
+                                        class="progress-fill"
+                                        style="width: {{ topic.progress }}%;"
+                                    >
+                                    </div>
+
+                                </div>
+
+
+                                <span class="percentage">
+                                    {{ topic.progress }}%
+                                </span>
+
+                            </div>
+
+                        </td>
+
+
+                        <td>
+
+                            {% if topic.progress == 100 %}
+
+                                <span class="status completed">
+                                    Completed
+                                </span>
+
+
+                            {% elif topic.progress > 0 %}
+
+                                <span class="status in-progress">
+                                    In Progress
+                                </span>
+
+
+                            {% else %}
+
+                                <span class="status not-started">
+                                    Not Started
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <td class="action-column">
+
+                            <a
+                                href="/topic/{{ topic.id }}"
+                                class="open-button"
+                            >
+                                Open
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+</main>
+
+{% endif %}
+
 </body>
+
 </html>

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+    <title>
+        DevOps Student Learning Tracker
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="/static/style.css"
+    >
+
+</head>
+
+
+<body>
+
+
+    <h1>
+        DevOps Student Learning Tracker
+    </h1>
+
+
+    {% if not student_name %}
+
+
+        <h2>
+            Select Student
+        </h2>
+
+
+        <p>
+            Enter your name to begin tracking
+            your learning progress.
+        </p>
+
+
+        <form
+            action="/select-student"
+            method="post"
+        >
+
+            <label>
+                Student Name:
+            </label>
+
+
+            <input
+                type="text"
+                name="student_name"
+                required
+            >
+
+
+            <button type="submit">
+                Continue
+            </button>
+
+
+        </form>
+
+
+    {% else %}
+
+
+        <p>
+
+            Current Student:
+
+            <strong>
+                {{ student_name }}
+            </strong>
+
+        </p>
+
+
+        <form
+            action="/change-student"
+            method="post"
+        >
+
+            <button type="submit">
+                Change Student
+            </button>
+
+        </form>
+
+
+        <hr>
+
+
+        <h2>
+            Learning Dashboard
+        </h2>
+
+
+        <table border="1">
+
+            <tr>
+
+                <th>
+                    Overall Learning Progress
+                </th>
+
+                <th>
+                    Hands-on Completion
+                </th>
+
+                <th>
+                    Interview Readiness
+                </th>
+
+                <th>
+                    Need Help
+                </th>
+
+            </tr>
+
+
+            <tr>
+
+                <td>
+                    {{ overall_progress }}%
+                </td>
+
+                <td>
+                    {{ hands_on_progress }}%
+                </td>
+
+                <td>
+                    {{ interview_readiness }}%
+                </td>
+
+                <td>
+                    {{ need_help_count }}
+                    subtopics
+                </td>
+
+            </tr>
+
+        </table>
+
+
+        <br>
+
+
+        <h2>
+            Topic Progress
+        </h2>
+
+
+        <table border="1">
+
+            <tr>
+
+                <th>
+                    Topic
+                </th>
+
+                <th>
+                    Progress
+                </th>
+
+                <th>
+                    Open
+                </th>
+
+            </tr>
+
+
+            {% for topic in topic_progress %}
+
+                <tr>
+
+                    <td>
+                        {{ topic.name }}
+                    </td>
+
+
+                    <td>
+                        {{ topic.progress }}%
+                    </td>
+
+
+                    <td>
+
+                        <a href="/topic/{{ topic.id }}">
+                            Update Progress
+                        </a>
+
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+
+        </table>
+
+
+    {% endif %}
+
+
+</body>
+
+</html>
