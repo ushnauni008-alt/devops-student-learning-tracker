@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DevOps Student Learning Tracker</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+    <h1>DevOps Student Learning Tracker</h1>
+
+    <form action="/progress" method="post">
+
+        <label>Student Name:</label>
+        <input type="text" name="student_name">
+
+        <h2>Docker</h2>
+
+        <label>
+            <input type="checkbox" name="learned">
+            Learned
+        </label>
+
+        <label>
+            <input type="checkbox" name="concept_clear">
+            Concept Clear
+        </label>
+
+        <label>
+            <input type="checkbox" name="hands_on">
+            Hands-on Done
+        </label>
+
+        <label>
+            <input type="checkbox" name="interview_ready">
+            Interview Prepared
+        </label>
+
+        <br><br>
+
+        <button type="submit">Save Progress</button>
+
+    </form>
+
+</body>
+</html>
