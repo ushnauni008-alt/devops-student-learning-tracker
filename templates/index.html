@@ -9,11 +9,16 @@
         content="width=device-width, initial-scale=1.0"
     >
 
-    <title>DevOps Student Learning Tracker</title>
+    <title>DevOpsTrack | Learning Dashboard</title>
 
     <link
         rel="stylesheet"
         href="/static/style.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
     >
 </head>
 
@@ -22,41 +27,74 @@
 
 {% if not student_name %}
 
-<div class="login-page">
+<div class="login-shell">
 
-    <div class="login-box">
+    <div class="login-panel">
 
-        <h1>
-            DevOps Student Learning Tracker
-        </h1>
+        <div class="brand-block">
 
-        <p>
-            Track your learning, hands-on practice
-            and interview preparation.
-        </p>
+            <div class="brand-icon">
+                <i class="fa-solid fa-layer-group"></i>
+            </div>
 
+            <div>
+                <h1>DevOpsTrack</h1>
+                <p>Professional DevOps Learning Platform</p>
+            </div>
 
-        <form
-            action="/select-student"
-            method="post"
-        >
+        </div>
 
-            <label>
-                Student Name
-            </label>
+        <div class="login-content">
 
-            <input
-                type="text"
-                name="student_name"
-                placeholder="Enter your name"
-                required
+            <span class="eyebrow">
+                START LEARNING
+            </span>
+
+            <h2>
+                Build your DevOps career with measurable progress.
+            </h2>
+
+            <p>
+                Track concepts, hands-on practice and interview readiness
+                across your complete cloud and DevOps roadmap.
+            </p>
+
+            <form
+                action="/select-student"
+                method="post"
             >
 
-            <button type="submit">
-                Open Learning Tracker
-            </button>
+                <label>
+                    Student Name
+                </label>
 
-        </form>
+                <div class="input-wrapper">
+
+                    <i class="fa-regular fa-user"></i>
+
+                    <input
+                        type="text"
+                        name="student_name"
+                        placeholder="Enter your name"
+                        required
+                    >
+
+                </div>
+
+                <button
+                    class="primary-button full-button"
+                    type="submit"
+                >
+
+                    Open Dashboard
+
+                    <i class="fa-solid fa-arrow-right"></i>
+
+                </button>
+
+            </form>
+
+        </div>
 
     </div>
 
@@ -66,284 +104,900 @@
 {% else %}
 
 
-<header class="top-header">
-
-    <div>
-
-        <h1>
-            DevOps Student Learning Tracker
-        </h1>
-
-        <p>
-            Current Student:
-            <strong>{{ student_name }}</strong>
-        </p>
-
-    </div>
+<div class="app-layout">
 
 
-    <form
-        action="/change-student"
-        method="post"
-    >
+    <!-- SIDEBAR -->
 
-        <button
-            type="submit"
-            class="secondary-button"
-        >
-            Change Student
-        </button>
+    <aside class="sidebar">
 
-    </form>
+        <div class="sidebar-brand">
 
-</header>
+            <div class="sidebar-logo">
+                <i class="fa-solid fa-layer-group"></i>
+            </div>
 
+            <div>
+                <strong>DevOpsTrack</strong>
+                <span>Learning Platform</span>
+            </div>
 
-
-<main class="container">
+        </div>
 
 
-    <!-- ==========================================
-         LEARNING SUMMARY
-    =========================================== -->
+        <nav class="sidebar-nav">
 
-    <section class="summary-section">
+            <a
+                href="/"
+                class="nav-item active"
+            >
 
-        <h2>
-            Learning Summary
-        </h2>
+                <i class="fa-solid fa-house"></i>
 
+                Dashboard
 
-        <div class="summary-table-wrapper">
-
-            <table class="summary-table">
-
-                <thead>
-
-                    <tr>
-
-                        <th>
-                            Overall Progress
-                        </th>
-
-                        <th>
-                            Hands-on
-                        </th>
-
-                        <th>
-                            Interview Readiness
-                        </th>
-
-                        <th>
-                            Topics Started
-                        </th>
-
-                        <th>
-                            Topics Completed
-                        </th>
-
-                        <th>
-                            Need Help
-                        </th>
-
-                    </tr>
-
-                </thead>
+            </a>
 
 
-                <tbody>
+            <a
+                href="#roadmap"
+                class="nav-item"
+            >
 
-                    <tr>
+                <i class="fa-solid fa-road"></i>
 
-                        <td class="summary-value">
+                Learning Roadmap
+
+            </a>
+
+
+            <a
+                href="#continue-learning"
+                class="nav-item"
+            >
+
+                <i class="fa-solid fa-play"></i>
+
+                Continue Learning
+
+            </a>
+
+
+            <a
+                href="#"
+                class="nav-item muted-nav"
+            >
+
+                <i class="fa-solid fa-code"></i>
+
+                Practice Labs
+
+                <span class="coming-soon">
+                    Soon
+                </span>
+
+            </a>
+
+
+            <a
+                href="#"
+                class="nav-item muted-nav"
+            >
+
+                <i class="fa-solid fa-comments"></i>
+
+                Interview Prep
+
+                <span class="coming-soon">
+                    Soon
+                </span>
+
+            </a>
+
+
+            <a
+                href="#"
+                class="nav-item muted-nav"
+            >
+
+                <i class="fa-solid fa-chart-pie"></i>
+
+                Reports
+
+                <span class="coming-soon">
+                    Soon
+                </span>
+
+            </a>
+
+        </nav>
+
+
+        <div class="sidebar-footer">
+
+            <div class="sidebar-help">
+
+                <i class="fa-solid fa-circle-question"></i>
+
+                <div>
+                    <strong>Need Help?</strong>
+                    <span>{{ need_help_count }} topics marked</span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </aside>
+
+
+
+    <!-- MAIN -->
+
+    <div class="main-area">
+
+
+        <!-- TOPBAR -->
+
+        <header class="topbar">
+
+            <div>
+
+                <span class="topbar-label">
+                    LEARNING DASHBOARD
+                </span>
+
+                <h1>
+                    Welcome back, {{ student_name }}
+                </h1>
+
+            </div>
+
+
+            <div class="topbar-actions">
+
+                <button class="icon-button">
+                    <i class="fa-regular fa-bell"></i>
+                </button>
+
+
+                <div class="profile-block">
+
+                    <div class="profile-avatar">
+                        {{ student_name[0] | upper }}
+                    </div>
+
+                    <div class="profile-details">
+
+                        <strong>
+                            {{ student_name }}
+                        </strong>
+
+                        <span>
+                            DevOps Learner
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <form
+                    action="/change-student"
+                    method="post"
+                >
+
+                    <button
+                        type="submit"
+                        class="secondary-button"
+                    >
+
+                        Switch
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </header>
+
+
+
+        <main class="dashboard-content">
+
+
+            <!-- HERO -->
+
+            <section class="dashboard-hero">
+
+                <div>
+
+                    <span class="eyebrow light-eyebrow">
+                        YOUR DEVOPS JOURNEY
+                    </span>
+
+                    <h2>
+                        Build skills. Practice consistently.
+                        Become interview ready.
+                    </h2>
+
+                    <p>
+                        Continue progressing through your cloud,
+                        infrastructure and DevOps learning roadmap.
+                    </p>
+
+                </div>
+
+
+                <div class="hero-score">
+
+                    <div class="score-ring">
+
+                        <span>
                             {{ overall_progress }}%
-                        </td>
+                        </span>
 
-                        <td class="summary-value">
+                    </div>
+
+                    <div>
+
+                        <small>
+                            Overall progress
+                        </small>
+
+                        <strong>
+                            Keep going!
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- KPI CARDS -->
+
+            <section class="kpi-grid">
+
+                <div class="kpi-card">
+
+                    <div class="kpi-icon kpi-blue">
+
+                        <i class="fa-solid fa-chart-line"></i>
+
+                    </div>
+
+                    <div>
+
+                        <span>
+                            Overall Progress
+                        </span>
+
+                        <strong>
+                            {{ overall_progress }}%
+                        </strong>
+
+                        <small>
+                            Across all learning areas
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <div class="kpi-card">
+
+                    <div class="kpi-icon kpi-purple">
+
+                        <i class="fa-solid fa-laptop-code"></i>
+
+                    </div>
+
+                    <div>
+
+                        <span>
+                            Hands-on
+                        </span>
+
+                        <strong>
                             {{ hands_on_progress }}%
-                        </td>
+                        </strong>
 
-                        <td class="summary-value">
+                        <small>
+                            Practical completion
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <div class="kpi-card">
+
+                    <div class="kpi-icon kpi-cyan">
+
+                        <i class="fa-solid fa-user-tie"></i>
+
+                    </div>
+
+                    <div>
+
+                        <span>
+                            Interview Ready
+                        </span>
+
+                        <strong>
                             {{ interview_readiness }}%
-                        </td>
+                        </strong>
 
-                        <td class="summary-value">
-                            {{ topics_started }}
-                            /
-                            {{ total_topics }}
-                        </td>
+                        <small>
+                            Prepared topics
+                        </small>
 
-                        <td class="summary-value">
+                    </div>
+
+                </div>
+
+
+                <div class="kpi-card">
+
+                    <div class="kpi-icon kpi-orange">
+
+                        <i class="fa-solid fa-book-open"></i>
+
+                    </div>
+
+                    <div>
+
+                        <span>
+                            Topics Started
+                        </span>
+
+                        <strong>
+                            {{ topics_started }}/{{ total_topics }}
+                        </strong>
+
+                        <small>
+                            Active learning areas
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <div class="kpi-card">
+
+                    <div class="kpi-icon kpi-green">
+
+                        <i class="fa-solid fa-circle-check"></i>
+
+                    </div>
+
+                    <div>
+
+                        <span>
+                            Completed
+                        </span>
+
+                        <strong>
                             {{ topics_completed }}
-                        </td>
+                        </strong>
 
-                        <td class="summary-value">
+                        <small>
+                            Fully completed topics
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <div class="kpi-card">
+
+                    <div class="kpi-icon kpi-red">
+
+                        <i class="fa-solid fa-circle-question"></i>
+
+                    </div>
+
+                    <div>
+
+                        <span>
+                            Need Help
+                        </span>
+
+                        <strong>
                             {{ need_help_count }}
-                        </td>
+                        </strong>
 
-                    </tr>
+                        <small>
+                            Subtopics requiring review
+                        </small>
 
-                </tbody>
+                    </div>
 
-            </table>
+                </div>
 
-        </div>
-
-    </section>
-
-
-
-    <!-- ==========================================
-         MAIN TOPIC PROGRESS
-    =========================================== -->
-
-    <section class="topic-section">
-
-        <div class="section-heading">
-
-            <h2>
-                DevOps Learning Roadmap
-            </h2>
-
-            <p>
-                Open any topic to update your detailed learning progress.
-            </p>
-
-        </div>
+            </section>
 
 
-        <div class="table-wrapper">
 
-            <table class="progress-table">
+            <!-- CONTINUE LEARNING -->
 
-                <thead>
+            <section
+                id="continue-learning"
+                class="dashboard-section"
+            >
 
-                    <tr>
+                <div class="section-header">
 
-                        <th class="number-column">
-                            #
-                        </th>
+                    <div>
 
-                        <th>
-                            Main Topic
-                        </th>
+                        <span class="section-eyebrow">
+                            RECOMMENDED
+                        </span>
 
-                        <th>
-                            Progress
-                        </th>
+                        <h2>
+                            Continue Learning
+                        </h2>
 
-                        <th>
-                            Status
-                        </th>
+                        <p>
+                            Pick up where you left off.
+                        </p>
 
-                        <th class="action-column">
-                            Action
-                        </th>
+                    </div>
 
-                    </tr>
-
-                </thead>
+                </div>
 
 
-                <tbody>
-
-                {% for topic in topic_progress %}
-
-                    <tr>
-
-                        <td class="number-column">
-                            {{ loop.index }}
-                        </td>
+                <div class="continue-grid">
 
 
-                        <td>
+                    {% for topic in topic_progress %}
 
-                            <strong class="topic-name">
-                                {{ topic.name }}
-                            </strong>
-
-                        </td>
+                        {% if topic.progress > 0 and topic.progress < 100 %}
 
 
-                        <td>
+                            <a
+                                href="/topic/{{ topic.id }}"
+                                class="continue-card"
+                            >
 
-                            <div class="progress-cell">
 
-                                <div class="progress-track">
+                                <div class="continue-icon">
 
-                                    <div
-                                        class="progress-fill"
-                                        style="width: {{ topic.progress }}%;"
-                                    >
+                                    {% if topic.name == "Docker" %}
+                                        <i class="fa-brands fa-docker"></i>
+
+                                    {% elif topic.name == "Azure" %}
+                                        <i class="fa-brands fa-microsoft"></i>
+
+                                    {% elif topic.name == "Terraform" %}
+                                        <i class="fa-solid fa-cubes"></i>
+
+                                    {% elif topic.name == "Networking" %}
+                                        <i class="fa-solid fa-network-wired"></i>
+
+                                    {% elif topic.name == "Architecture & Production" %}
+                                        <i class="fa-solid fa-server"></i>
+
+                                    {% else %}
+                                        <i class="fa-solid fa-code"></i>
+                                    {% endif %}
+
+                                </div>
+
+
+                                <div class="continue-body">
+
+                                    <strong>
+                                        {{ topic.name }}
+                                    </strong>
+
+                                    <span>
+                                        {{ topic.progress }}% complete
+                                    </span>
+
+                                    <div class="mini-progress">
+
+                                        <div
+                                            class="mini-progress-value"
+                                            style="width: {{ topic.progress }}%;"
+                                        >
+                                        </div>
+
                                     </div>
 
                                 </div>
 
 
-                                <span class="percentage">
-                                    {{ topic.progress }}%
-                                </span>
+                                <i class="fa-solid fa-chevron-right"></i>
 
-                            </div>
-
-                        </td>
-
-
-                        <td>
-
-                            {% if topic.progress == 100 %}
-
-                                <span class="status completed">
-                                    Completed
-                                </span>
-
-
-                            {% elif topic.progress > 0 %}
-
-                                <span class="status in-progress">
-                                    In Progress
-                                </span>
-
-
-                            {% else %}
-
-                                <span class="status not-started">
-                                    Not Started
-                                </span>
-
-                            {% endif %}
-
-                        </td>
-
-
-                        <td class="action-column">
-
-                            <a
-                                href="/topic/{{ topic.id }}"
-                                class="open-button"
-                            >
-                                Open
                             </a>
 
-                        </td>
 
-                    </tr>
+                        {% endif %}
 
-                {% endfor %}
-
-                </tbody>
-
-            </table>
-
-        </div>
-
-    </section>
+                    {% endfor %}
 
 
-</main>
+                </div>
+
+            </section>
+
+
+
+            <!-- ROADMAP -->
+
+            <section
+                id="roadmap"
+                class="dashboard-section"
+            >
+
+
+                <div class="section-header">
+
+                    <div>
+
+                        <span class="section-eyebrow">
+                            COMPLETE ROADMAP
+                        </span>
+
+                        <h2>
+                            DevOps Learning Roadmap
+                        </h2>
+
+                        <p>
+                            Track every major skill required for a modern DevOps role.
+                        </p>
+
+                    </div>
+
+
+                    <div class="roadmap-summary">
+
+                        <strong>
+                            {{ topics_started }}
+                        </strong>
+
+                        <span>
+                            of {{ total_topics }} started
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+
+                <div class="roadmap-card">
+
+                    <table class="roadmap-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>#</th>
+
+                                <th>
+                                    Learning Topic
+                                </th>
+
+                                <th>
+                                    Progress
+                                </th>
+
+                                <th>
+                                    Status
+                                </th>
+
+                                <th>
+                                    Action
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                        {% for topic in topic_progress %}
+
+
+                            <tr>
+
+
+                                <td class="row-number">
+                                    {{ loop.index }}
+                                </td>
+
+
+                                <td>
+
+                                    <div class="topic-info">
+
+
+                                        <div class="
+                                            topic-icon
+
+                                            {% if topic.name == 'Docker' %}
+                                                topic-docker
+
+                                            {% elif topic.name == 'Azure' %}
+                                                topic-azure
+
+                                            {% elif topic.name == 'Terraform' %}
+                                                topic-terraform
+
+                                            {% elif topic.name == 'Git & GitHub' %}
+                                                topic-github
+
+                                            {% elif topic.name == 'GitHub Actions' %}
+                                                topic-actions
+
+                                            {% elif topic.name == 'Azure DevOps' %}
+                                                topic-devops
+
+                                            {% elif topic.name == 'CI/CD' %}
+                                                topic-cicd
+
+                                            {% elif topic.name == 'Kubernetes & AKS' %}
+                                                topic-kubernetes
+
+                                            {% elif topic.name == 'Linux' %}
+                                                topic-linux
+
+                                            {% elif topic.name == 'Networking' %}
+                                                topic-networking
+
+                                            {% elif topic.name == 'DevSecOps & Security' %}
+                                                topic-security
+
+                                            {% elif topic.name == 'Monitoring & SRE' %}
+                                                topic-monitoring
+
+                                            {% elif topic.name == 'Python, FastAPI & APIs' %}
+                                                topic-python
+
+                                            {% elif topic.name == 'Microsoft Entra ID & IAM' %}
+                                                topic-entra
+
+                                            {% else %}
+                                                topic-architecture
+                                            {% endif %}
+                                        ">
+
+
+                                            {% if topic.name == "Docker" %}
+                                                <i class="fa-brands fa-docker"></i>
+
+                                            {% elif topic.name == "Azure" %}
+                                                <i class="fa-brands fa-microsoft"></i>
+
+                                            {% elif topic.name == "Terraform" %}
+                                                <i class="fa-solid fa-cubes"></i>
+
+                                            {% elif topic.name == "Git & GitHub" %}
+                                                <i class="fa-brands fa-github"></i>
+
+                                            {% elif topic.name == "GitHub Actions" %}
+                                                <i class="fa-solid fa-gears"></i>
+
+                                            {% elif topic.name == "Azure DevOps" %}
+                                                <i class="fa-solid fa-code-branch"></i>
+
+                                            {% elif topic.name == "CI/CD" %}
+                                                <i class="fa-solid fa-diagram-project"></i>
+
+                                            {% elif topic.name == "Kubernetes & AKS" %}
+                                                <i class="fa-solid fa-dharmachakra"></i>
+
+                                            {% elif topic.name == "Linux" %}
+                                                <i class="fa-brands fa-linux"></i>
+
+                                            {% elif topic.name == "Networking" %}
+                                                <i class="fa-solid fa-network-wired"></i>
+
+                                            {% elif topic.name == "DevSecOps & Security" %}
+                                                <i class="fa-solid fa-shield-halved"></i>
+
+                                            {% elif topic.name == "Monitoring & SRE" %}
+                                                <i class="fa-solid fa-chart-line"></i>
+
+                                            {% elif topic.name == "Python, FastAPI & APIs" %}
+                                                <i class="fa-brands fa-python"></i>
+
+                                            {% elif topic.name == "Microsoft Entra ID & IAM" %}
+                                                <i class="fa-solid fa-users-gear"></i>
+
+                                            {% else %}
+                                                <i class="fa-solid fa-server"></i>
+                                            {% endif %}
+
+
+                                        </div>
+
+
+                                        <div>
+
+                                            <strong>
+                                                {{ topic.name }}
+                                            </strong>
+
+                                            <span>
+
+                                                {% if topic.name == "Docker" %}
+                                                    Containers and images
+
+                                                {% elif topic.name == "Azure" %}
+                                                    Cloud infrastructure
+
+                                                {% elif topic.name == "Terraform" %}
+                                                    Infrastructure as Code
+
+                                                {% elif topic.name == "Git & GitHub" %}
+                                                    Source control
+
+                                                {% elif topic.name == "GitHub Actions" %}
+                                                    Workflow automation
+
+                                                {% elif topic.name == "Azure DevOps" %}
+                                                    Repos and pipelines
+
+                                                {% elif topic.name == "CI/CD" %}
+                                                    Build and deployment
+
+                                                {% elif topic.name == "Kubernetes & AKS" %}
+                                                    Container orchestration
+
+                                                {% elif topic.name == "Linux" %}
+                                                    Linux administration
+
+                                                {% elif topic.name == "Networking" %}
+                                                    Cloud networking
+
+                                                {% elif topic.name == "DevSecOps & Security" %}
+                                                    Security and DevSecOps
+
+                                                {% elif topic.name == "Monitoring & SRE" %}
+                                                    Reliability and observability
+
+                                                {% elif topic.name == "Python, FastAPI & APIs" %}
+                                                    API development
+
+                                                {% elif topic.name == "Microsoft Entra ID & IAM" %}
+                                                    Identity and access
+
+                                                {% else %}
+                                                    Production architecture
+                                                {% endif %}
+
+                                            </span>
+
+                                        </div>
+
+
+                                    </div>
+
+                                </td>
+
+
+
+                                <td>
+
+                                    <div class="roadmap-progress">
+
+                                        <div class="progress-track">
+
+                                            <div
+                                                class="progress-fill"
+                                                style="width: {{ topic.progress }}%;"
+                                            >
+                                            </div>
+
+                                        </div>
+
+                                        <strong>
+                                            {{ topic.progress }}%
+                                        </strong>
+
+                                    </div>
+
+                                </td>
+
+
+
+                                <td>
+
+
+                                    {% if topic.progress == 100 %}
+
+                                        <span class="status-badge completed">
+
+                                            <i class="fa-solid fa-circle-check"></i>
+
+                                            Completed
+
+                                        </span>
+
+
+                                    {% elif topic.progress > 0 %}
+
+                                        <span class="status-badge in-progress">
+
+                                            <i class="fa-solid fa-bolt"></i>
+
+                                            In Progress
+
+                                        </span>
+
+
+                                    {% else %}
+
+                                        <span class="status-badge not-started">
+
+                                            <i class="fa-regular fa-circle"></i>
+
+                                            Not Started
+
+                                        </span>
+
+                                    {% endif %}
+
+
+                                </td>
+
+
+
+                                <td>
+
+                                    <a
+                                        href="/topic/{{ topic.id }}"
+                                        class="open-topic-button"
+                                    >
+
+                                        Open
+
+                                        <i class="fa-solid fa-arrow-right"></i>
+
+                                    </a>
+
+                                </td>
+
+
+                            </tr>
+
+
+                        {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+            </section>
+
+
+        </main>
+
+
+    </div>
+
+
+</div>
+
 
 {% endif %}
 
-</body>
 
+</body>
 </html>

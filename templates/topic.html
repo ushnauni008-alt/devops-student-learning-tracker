@@ -1,16 +1,27 @@
 <!DOCTYPE html>
-
-<html>
+<html lang="en">
 
 <head>
 
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
     <title>
-        DevOps Student Learning Tracker
+        {{ topic[0] }} | DevOpsTrack
     </title>
 
     <link
         rel="stylesheet"
         href="/static/style.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
     >
 
 </head>
@@ -19,191 +30,464 @@
 <body>
 
 
-    <h1>
-        DevOps Student Learning Tracker
-    </h1>
+<div class="app-layout">
 
 
-    {% if not student_name %}
+    <aside class="sidebar">
 
 
-        <h2>
-            Select Student
-        </h2>
+        <div class="sidebar-brand">
+
+            <div class="sidebar-logo">
+                <i class="fa-solid fa-layer-group"></i>
+            </div>
+
+            <div>
+
+                <strong>
+                    DevOpsTrack
+                </strong>
+
+                <span>
+                    Learning Platform
+                </span>
+
+            </div>
+
+        </div>
 
 
-        <p>
-            Enter your name to begin tracking
-            your learning progress.
-        </p>
+        <nav class="sidebar-nav">
 
 
-        <form
-            action="/select-student"
-            method="post"
-        >
-
-            <label>
-                Student Name:
-            </label>
-
-
-            <input
-                type="text"
-                name="student_name"
-                required
+            <a
+                href="/"
+                class="nav-item"
             >
 
+                <i class="fa-solid fa-house"></i>
 
-            <button type="submit">
-                Continue
-            </button>
+                Dashboard
 
-
-        </form>
+            </a>
 
 
-    {% else %}
+            <a
+                href="/"
+                class="nav-item active"
+            >
+
+                <i class="fa-solid fa-book-open"></i>
+
+                Learning Topic
+
+            </a>
 
 
-        <p>
-
-            Current Student:
-
-            <strong>
-                {{ student_name }}
-            </strong>
-
-        </p>
+        </nav>
 
 
-        <form
-            action="/change-student"
-            method="post"
-        >
+        <div class="sidebar-footer">
 
-            <button type="submit">
-                Change Student
-            </button>
+            <a
+                href="/"
+                class="back-sidebar"
+            >
 
-        </form>
+                <i class="fa-solid fa-arrow-left"></i>
 
+                Back to Dashboard
 
-        <hr>
+            </a>
 
-
-        <h2>
-            Learning Dashboard
-        </h2>
+        </div>
 
 
-        <table border="1">
-
-            <tr>
-
-                <th>
-                    Overall Learning Progress
-                </th>
-
-                <th>
-                    Hands-on Completion
-                </th>
-
-                <th>
-                    Interview Readiness
-                </th>
-
-                <th>
-                    Need Help
-                </th>
-
-            </tr>
+    </aside>
 
 
-            <tr>
 
-                <td>
-                    {{ overall_progress }}%
-                </td>
-
-                <td>
-                    {{ hands_on_progress }}%
-                </td>
-
-                <td>
-                    {{ interview_readiness }}%
-                </td>
-
-                <td>
-                    {{ need_help_count }}
-                    subtopics
-                </td>
-
-            </tr>
-
-        </table>
+    <div class="main-area">
 
 
-        <br>
+        <header class="topbar">
 
 
-        <h2>
-            Topic Progress
-        </h2>
+            <div>
+
+                <span class="topbar-label">
+                    LEARNING CHECKLIST
+                </span>
+
+                <h1>
+                    {{ topic[0] }}
+                </h1>
+
+            </div>
 
 
-        <table border="1">
+            <div class="profile-block">
 
-            <tr>
+                <div class="profile-avatar">
+                    {{ student_name[0] | upper }}
+                </div>
 
-                <th>
-                    Topic
-                </th>
+                <div class="profile-details">
 
-                <th>
-                    Progress
-                </th>
+                    <strong>
+                        {{ student_name }}
+                    </strong>
 
-                <th>
-                    Open
-                </th>
+                    <span>
+                        Current Student
+                    </span>
 
-            </tr>
+                </div>
 
-
-            {% for topic in topic_progress %}
-
-                <tr>
-
-                    <td>
-                        {{ topic.name }}
-                    </td>
+            </div>
 
 
-                    <td>
-                        {{ topic.progress }}%
-                    </td>
+        </header>
 
 
-                    <td>
 
-                        <a href="/topic/{{ topic.id }}">
-                            Update Progress
+        <main class="dashboard-content">
+
+
+            <section class="topic-banner">
+
+
+                <div class="topic-banner-icon">
+
+                    {% if topic[0] == "Docker" %}
+                        <i class="fa-brands fa-docker"></i>
+
+                    {% elif topic[0] == "Terraform" %}
+                        <i class="fa-solid fa-cubes"></i>
+
+                    {% elif topic[0] == "Azure" %}
+                        <i class="fa-brands fa-microsoft"></i>
+
+                    {% elif topic[0] == "Kubernetes & AKS" %}
+                        <i class="fa-solid fa-dharmachakra"></i>
+
+                    {% elif topic[0] == "Linux" %}
+                        <i class="fa-brands fa-linux"></i>
+
+                    {% elif topic[0] == "Networking" %}
+                        <i class="fa-solid fa-network-wired"></i>
+
+                    {% elif topic[0] == "DevSecOps & Security" %}
+                        <i class="fa-solid fa-shield-halved"></i>
+
+                    {% elif topic[0] == "Git & GitHub" %}
+                        <i class="fa-brands fa-github"></i>
+
+                    {% else %}
+                        <i class="fa-solid fa-code"></i>
+                    {% endif %}
+
+                </div>
+
+
+                <div>
+
+                    <span class="eyebrow light-eyebrow">
+                        DEVOPS LEARNING MODULE
+                    </span>
+
+                    <h2>
+                        {{ topic[0] }}
+                    </h2>
+
+                    <p>
+                        Track each concept from learning through
+                        hands-on practice and interview preparation.
+                    </p>
+
+                </div>
+
+
+            </section>
+
+
+
+            <section class="topic-content-card">
+
+
+                <div class="section-header">
+
+                    <div>
+
+                        <span class="section-eyebrow">
+                            PROGRESS CHECKLIST
+                        </span>
+
+                        <h2>
+                            Learning Checklist
+                        </h2>
+
+                        <p>
+                            Tick each checkpoint as you progress.
+                        </p>
+
+                    </div>
+
+
+                    <div class="subtopic-count">
+
+                        <strong>
+                            {{ subtopics | length }}
+                        </strong>
+
+                        <span>
+                            Subtopics
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+
+                <form
+                    action="/topic/{{ topic_id }}/save"
+                    method="post"
+                >
+
+
+                    <div class="topic-table-wrapper">
+
+
+                        <table class="topic-table">
+
+
+                            <thead>
+
+                                <tr>
+
+                                    <th>#</th>
+
+                                    <th>
+                                        Subtopic
+                                    </th>
+
+                                    <th>
+                                        Learned
+                                    </th>
+
+                                    <th>
+                                        Concept Clear
+                                    </th>
+
+                                    <th>
+                                        Hands-on
+                                    </th>
+
+                                    <th>
+                                        Interview Ready
+                                    </th>
+
+                                    <th>
+                                        Need Help
+                                    </th>
+
+                                </tr>
+
+                            </thead>
+
+
+                            <tbody>
+
+
+                            {% for subtopic in subtopics %}
+
+
+                                {% set saved =
+                                    progress_data.get(
+                                        subtopic[0],
+                                        {}
+                                    )
+                                %}
+
+
+                                <tr>
+
+
+                                    <td class="row-number">
+                                        {{ loop.index }}
+                                    </td>
+
+
+                                    <td>
+
+                                        <strong class="subtopic-name">
+                                            {{ subtopic[1] }}
+                                        </strong>
+
+                                    </td>
+
+
+                                    <td class="checkbox-cell">
+
+                                        <label class="custom-check">
+
+                                            <input
+                                                type="checkbox"
+                                                name="learned_{{ subtopic[0] }}"
+
+                                                {% if saved.get("learned") %}
+                                                    checked
+                                                {% endif %}
+                                            >
+
+                                            <span class="checkmark"></span>
+
+                                        </label>
+
+                                    </td>
+
+
+                                    <td class="checkbox-cell">
+
+                                        <label class="custom-check">
+
+                                            <input
+                                                type="checkbox"
+                                                name="concept_clear_{{ subtopic[0] }}"
+
+                                                {% if saved.get("concept_clear") %}
+                                                    checked
+                                                {% endif %}
+                                            >
+
+                                            <span class="checkmark"></span>
+
+                                        </label>
+
+                                    </td>
+
+
+                                    <td class="checkbox-cell">
+
+                                        <label class="custom-check">
+
+                                            <input
+                                                type="checkbox"
+                                                name="hands_on_{{ subtopic[0] }}"
+
+                                                {% if saved.get("hands_on") %}
+                                                    checked
+                                                {% endif %}
+                                            >
+
+                                            <span class="checkmark"></span>
+
+                                        </label>
+
+                                    </td>
+
+
+                                    <td class="checkbox-cell">
+
+                                        <label class="custom-check">
+
+                                            <input
+                                                type="checkbox"
+                                                name="interview_ready_{{ subtopic[0] }}"
+
+                                                {% if saved.get("interview_ready") %}
+                                                    checked
+                                                {% endif %}
+                                            >
+
+                                            <span class="checkmark"></span>
+
+                                        </label>
+
+                                    </td>
+
+
+                                    <td class="checkbox-cell">
+
+                                        <label class="custom-check help-check">
+
+                                            <input
+                                                type="checkbox"
+                                                name="need_help_{{ subtopic[0] }}"
+
+                                                {% if saved.get("need_help") %}
+                                                    checked
+                                                {% endif %}
+                                            >
+
+                                            <span class="checkmark"></span>
+
+                                        </label>
+
+                                    </td>
+
+
+                                </tr>
+
+
+                            {% endfor %}
+
+
+                            </tbody>
+
+
+                        </table>
+
+
+                    </div>
+
+
+
+                    <div class="sticky-save-bar">
+
+
+                        <a
+                            href="/"
+                            class="secondary-button"
+                        >
+
+                            <i class="fa-solid fa-arrow-left"></i>
+
+                            Dashboard
+
                         </a>
 
-                    </td>
 
-                </tr>
+                        <button
+                            type="submit"
+                            class="primary-button"
+                        >
 
-            {% endfor %}
+                            <i class="fa-solid fa-floppy-disk"></i>
+
+                            Save Progress
+
+                        </button>
 
 
-        </table>
+                    </div>
 
 
-    {% endif %}
+                </form>
+
+
+            </section>
+
+
+        </main>
+
+
+    </div>
+
+
+</div>
 
 
 </body>
-
 </html>
