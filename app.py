@@ -1,4 +1,12 @@
 import sqlite3
+import os
+import hashlib
+import hmac
+import secrets
+import base64
+
+from starlette.middleware.sessions import SessionMiddleware
+
 from urllib.parse import quote, unquote
 
 from fastapi import FastAPI, Request, Form
@@ -537,6 +545,83 @@ def get_connection():
 
     return connection
 
+def ensure_auth_columns():
+
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute(
+        "PRAGMA table_info(students)"
+    )
+
+    columns = {
+        row[1]
+        for row in cursor.fetchall()
+    }
+
+    if "password_salt" not in columns:
+
+        cursor.execute("""
+            ALTER TABLE students
+            ADD COLUMN password_salt TEXT
+        """)
+
+    if "password_hash" not in columns:
+
+        cursor.execute("""
+            ALTER TABLE students
+            ADD COLUMN password_hash TEXT
+        """)
+
+    connection.commit()
+    connection.close()
+
+
+def create_password_hash(password):
+
+    salt = secrets.token_bytes(16)
+
+    password_hash = hashlib.scrypt(
+        password.encode("utf-8"),
+        salt=salt,
+        n=16384,
+        r=8,
+        p=1
+    )
+
+    return (
+        base64.b64encode(salt).decode("utf-8"),
+        base64.b64encode(password_hash).decode("utf-8")
+    )
+
+
+def verify_password(
+    password,
+    stored_salt,
+    stored_hash
+):
+
+    salt = base64.b64decode(
+        stored_salt
+    )
+
+    expected_hash = base64.b64decode(
+        stored_hash
+    )
+
+    actual_hash = hashlib.scrypt(
+        password.encode("utf-8"),
+        salt=salt,
+        n=16384,
+        r=8,
+        p=1
+    )
+
+    return hmac.compare_digest(
+        actual_hash,
+        expected_hash
+    )
+
 
 # =========================================================
 # DATABASE TABLES
@@ -649,6 +734,18 @@ def seed_topics():
 # =========================================================
 app = FastAPI()
 
+SESSION_SECRET = os.getenv(
+    "SESSION_SECRET",
+    "dev-only-secret-change-this-before-production"
+)
+
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=SESSION_SECRET,
+    same_site="lax",
+    https_only=False
+)
+
 
 templates = Jinja2Templates(
     directory="templates"
@@ -663,6 +760,7 @@ app.mount(
 
 
 create_tables()
+ensure_auth_columns()
 seed_topics()
 
 
@@ -672,20 +770,19 @@ seed_topics()
 @app.get("/")
 def home(request: Request):
 
-    student_cookie = request.cookies.get(
-        "student_name"
-    )
+    student_id = request.session.get("student_id")
+    student_name = request.session.get("student_name")
 
-    student_name = (
-        unquote(student_cookie)
-        if student_cookie
-        else None
-    )
-
+    # Not logged in: show the dedicated login/register page.
+    if not student_id:
+        return templates.TemplateResponse(
+            request=request,
+            name="login.html",
+            context={}
+        )
 
     connection = get_connection()
     cursor = connection.cursor()
-
 
     # -----------------------------------------------------
     # Get all main topics
@@ -699,7 +796,6 @@ def home(request: Request):
     """)
 
     topics = cursor.fetchall()
-
 
     # -----------------------------------------------------
     # Default dashboard values
@@ -715,27 +811,30 @@ def home(request: Request):
 
     topic_progress = []
 
-
     # -----------------------------------------------------
-    # Calculate dashboard for selected student
+    # Verify authenticated student
     # -----------------------------------------------------
-    if student_name:
+    if student_id:
 
         cursor.execute("""
-            SELECT id
+            SELECT
+                id,
+                student_name
             FROM students
-            WHERE student_name = ?
+            WHERE id = ?
         """, (
-            student_name,
+            student_id,
         ))
 
         student = cursor.fetchone()
 
-
         if student:
 
+            # Always trust the DB value rather than browser input
             student_id = student[0]
+            student_name = student[1]
 
+            request.session["student_name"] = student_name
 
             # -------------------------------------------------
             # Count all subtopics
@@ -746,7 +845,6 @@ def home(request: Request):
             """)
 
             total_subtopics = cursor.fetchone()[0]
-
 
             # -------------------------------------------------
             # Get student's total checkbox values
@@ -774,7 +872,6 @@ def home(request: Request):
             interview_total = totals[3]
             need_help_count = totals[4]
 
-
             # -------------------------------------------------
             # Calculate overall dashboard percentages
             # -------------------------------------------------
@@ -791,14 +888,12 @@ def home(request: Request):
                     total_subtopics * 4
                 )
 
-
                 overall_progress = round(
                     completed_checkpoints
                     / possible_checkpoints
                     * 100,
                     1
                 )
-
 
                 hands_on_progress = round(
                     hands_on_total
@@ -807,14 +902,12 @@ def home(request: Request):
                     1
                 )
 
-
                 interview_readiness = round(
                     interview_total
                     / total_subtopics
                     * 100,
                     1
                 )
-
 
             # -------------------------------------------------
             # Calculate topic-wise progress
@@ -866,7 +959,6 @@ def home(request: Request):
                 student_id,
             ))
 
-
             for row in cursor.fetchall():
 
                 topic_id = row[0]
@@ -877,7 +969,6 @@ def home(request: Request):
                 concept_clear = row[4]
                 hands_on = row[5]
                 interview_ready = row[6]
-
 
                 if subtopic_count > 0:
 
@@ -900,17 +991,13 @@ def home(request: Request):
                     )
 
                 else:
-
                     percentage = 0
-
 
                 if percentage > 0:
                     topics_started += 1
 
-
                 if percentage == 100:
                     topics_completed += 1
-
 
                 topic_progress.append({
                     "id": topic_id,
@@ -918,123 +1005,278 @@ def home(request: Request):
                     "progress": percentage
                 })
 
-
         else:
+            # Session contains an invalid/deleted user
+            connection.close()
+            request.session.clear()
 
-            # Cookie exists but student is not in DB
-            topic_progress = [
-                {
-                    "id": topic[0],
-                    "name": topic[1],
-                    "progress": 0
-                }
-                for topic in topics
-            ]
-
+            return RedirectResponse(
+                url="/",
+                status_code=303
+            )
 
     connection.close()
-
 
     return templates.TemplateResponse(
         request=request,
         name="index.html",
         context={
-            "topics":
-                topics,
-
-            "student_name":
-                student_name,
-
-            "overall_progress":
-                overall_progress,
-
-            "hands_on_progress":
-                hands_on_progress,
-
-            "interview_readiness":
-                interview_readiness,
-
-            "need_help_count":
-                need_help_count,
-
-            "topics_started":
-                topics_started,
-
-            "topics_completed":
-                topics_completed,
-
-            "total_topics":
-                total_topics,
-
-            "topic_progress":
-                topic_progress
+            "topics": topics,
+            "student_name": student_name,
+            "overall_progress": overall_progress,
+            "hands_on_progress": hands_on_progress,
+            "interview_readiness": interview_readiness,
+            "need_help_count": need_help_count,
+            "topics_started": topics_started,
+            "topics_completed": topics_completed,
+            "total_topics": total_topics,
+            "topic_progress": topic_progress
         }
     )
 
 
 # =========================================================
-# SELECT STUDENT
+# REGISTER STUDENT
 # =========================================================
-@app.post("/select-student")
-def select_student(
-    student_name: str = Form(...)
-):
+@app.post("/register")
+async def register_student(request: Request):
 
-    student_name = student_name.strip()
+    form = await request.form()
 
+    student_name = (
+        form.get("student_name", "")
+        .strip()
+    )
+
+    password = form.get(
+        "password",
+        ""
+    )
+
+    confirm_password = form.get(
+        "confirm_password",
+        ""
+    )
+
+    if not student_name:
+        return RedirectResponse(
+            url="/?register=missing_name",
+            status_code=303
+        )
+
+    if len(password) < 8:
+        return RedirectResponse(
+            url="/?register=weak_password",
+            status_code=303
+        )
+
+    if password != confirm_password:
+        return RedirectResponse(
+            url="/?register=password_mismatch",
+            status_code=303
+        )
 
     connection = get_connection()
     cursor = connection.cursor()
 
-
     cursor.execute("""
-        INSERT OR IGNORE INTO students (
-            student_name
-        )
-        VALUES (?)
+        SELECT
+            id,
+            student_name,
+            password_hash
+        FROM students
+        WHERE lower(student_name) = lower(?)
     """, (
         student_name,
     ))
 
+    student = cursor.fetchone()
+
+    # Existing student created by the old version of this app:
+    # attach a password to the SAME record so old progress is preserved.
+    if student and not student[2]:
+
+        student_id = student[0]
+        canonical_name = student[1]
+
+        salt, password_hash = create_password_hash(
+            password
+        )
+
+        cursor.execute("""
+            UPDATE students
+            SET
+                password_salt = ?,
+                password_hash = ?
+            WHERE id = ?
+        """, (
+            salt,
+            password_hash,
+            student_id
+        ))
+
+    elif student:
+
+        connection.close()
+
+        return RedirectResponse(
+            url="/?register=exists",
+            status_code=303
+        )
+
+    else:
+
+        salt, password_hash = create_password_hash(
+            password
+        )
+
+        cursor.execute("""
+            INSERT INTO students (
+                student_name,
+                password_salt,
+                password_hash
+            )
+            VALUES (?, ?, ?)
+        """, (
+            student_name,
+            salt,
+            password_hash
+        ))
+
+        student_id = cursor.lastrowid
+        canonical_name = student_name
 
     connection.commit()
     connection.close()
 
+    request.session.clear()
+
+    request.session["student_id"] = student_id
+    request.session["student_name"] = canonical_name
+
+    return RedirectResponse(
+        url="/",
+        status_code=303
+    )
+
+
+# =========================================================
+# LOGIN STUDENT
+# =========================================================
+@app.post("/login")
+async def login_student(request: Request):
+
+    form = await request.form()
+
+    student_name = (
+        form.get("student_name", "")
+        .strip()
+    )
+
+    password = form.get(
+        "password",
+        ""
+    )
+
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        SELECT
+            id,
+            student_name,
+            password_salt,
+            password_hash
+        FROM students
+        WHERE lower(student_name) = lower(?)
+    """, (
+        student_name,
+    ))
+
+    student = cursor.fetchone()
+
+    connection.close()
+
+    if not student:
+        return RedirectResponse(
+            url="/?login=failed",
+            status_code=303
+        )
+
+    if not student[2] or not student[3]:
+        return RedirectResponse(
+            url="/?login=setup_required",
+            status_code=303
+        )
+
+    try:
+        password_ok = verify_password(
+            password,
+            student[2],
+            student[3]
+        )
+    except (ValueError, TypeError):
+        password_ok = False
+
+    if not password_ok:
+        return RedirectResponse(
+            url="/?login=failed",
+            status_code=303
+        )
+
+    request.session.clear()
+
+    request.session["student_id"] = student[0]
+    request.session["student_name"] = student[1]
+
+    return RedirectResponse(
+        url="/",
+        status_code=303
+    )
+
+
+# =========================================================
+# LOGOUT
+# =========================================================
+@app.post("/logout")
+def logout_student(request: Request):
+
+    request.session.clear()
 
     response = RedirectResponse(
         url="/",
         status_code=303
     )
 
-
-    response.set_cookie(
-        key="student_name",
-        value=quote(student_name),
-        max_age=60 * 60 * 24 * 30,
-        httponly=True,
-        samesite="lax"
-    )
-
+    # Clean up the old cookie from the previous app version.
+    response.delete_cookie("student_name")
 
     return response
 
 
 # =========================================================
-# CHANGE STUDENT
+# OLD ROUTES - SAFE REDIRECTS
 # =========================================================
+@app.post("/select-student")
+def old_select_student():
+
+    return RedirectResponse(
+        url="/",
+        status_code=303
+    )
+
+
 @app.post("/change-student")
-def change_student():
+def old_change_student(request: Request):
+
+    request.session.clear()
 
     response = RedirectResponse(
         url="/",
         status_code=303
     )
 
-
-    response.delete_cookie(
-        "student_name"
-    )
-
+    response.delete_cookie("student_name")
 
     return response
 
@@ -1048,27 +1290,47 @@ def topic_page(
     topic_id: int
 ):
 
-    student_cookie = request.cookies.get(
-        "student_name"
+    student_id = request.session.get(
+        "student_id"
     )
 
-
-    if not student_cookie:
+    if not student_id:
 
         return RedirectResponse(
             url="/",
             status_code=303
         )
 
-
-    student_name = unquote(
-        student_cookie
-    )
-
-
     connection = get_connection()
     cursor = connection.cursor()
 
+    # -----------------------------------------------------
+    # Verify current authenticated student
+    # -----------------------------------------------------
+    cursor.execute("""
+        SELECT
+            id,
+            student_name
+        FROM students
+        WHERE id = ?
+    """, (
+        student_id,
+    ))
+
+    student = cursor.fetchone()
+
+    if not student:
+
+        connection.close()
+        request.session.clear()
+
+        return RedirectResponse(
+            url="/",
+            status_code=303
+        )
+
+    student_id = student[0]
+    student_name = student[1]
 
     # -----------------------------------------------------
     # Find topic
@@ -1083,7 +1345,6 @@ def topic_page(
 
     topic = cursor.fetchone()
 
-
     if not topic:
 
         connection.close()
@@ -1092,7 +1353,6 @@ def topic_page(
             url="/",
             status_code=303
         )
-
 
     # -----------------------------------------------------
     # Get subtopics
@@ -1110,97 +1370,54 @@ def topic_page(
 
     subtopics = cursor.fetchall()
 
-
-    # -----------------------------------------------------
-    # Find current student
-    # -----------------------------------------------------
-    cursor.execute("""
-        SELECT id
-        FROM students
-        WHERE student_name = ?
-    """, (
-        student_name,
-    ))
-
-    student = cursor.fetchone()
-
-
     progress_data = {}
 
-
     # -----------------------------------------------------
-    # Load saved progress
+    # Load ONLY this authenticated student's progress
     # -----------------------------------------------------
-    if student:
+    cursor.execute("""
+        SELECT
+            sp.subtopic_id,
+            sp.learned,
+            sp.concept_clear,
+            sp.hands_on,
+            sp.interview_ready,
+            sp.need_help
 
-        student_id = student[0]
+        FROM student_progress sp
 
+        JOIN subtopics s
+            ON s.id = sp.subtopic_id
 
-        cursor.execute("""
-            SELECT
-                sp.subtopic_id,
-                sp.learned,
-                sp.concept_clear,
-                sp.hands_on,
-                sp.interview_ready,
-                sp.need_help
+        WHERE
+            sp.student_id = ?
+            AND s.topic_id = ?
+    """, (
+        student_id,
+        topic_id
+    ))
 
-            FROM student_progress sp
+    for row in cursor.fetchall():
 
-            JOIN subtopics s
-                ON s.id = sp.subtopic_id
-
-            WHERE
-                sp.student_id = ?
-                AND s.topic_id = ?
-        """, (
-            student_id,
-            topic_id
-        ))
-
-
-        for row in cursor.fetchall():
-
-            progress_data[row[0]] = {
-
-                "learned":
-                    row[1],
-
-                "concept_clear":
-                    row[2],
-
-                "hands_on":
-                    row[3],
-
-                "interview_ready":
-                    row[4],
-
-                "need_help":
-                    row[5]
-            }
-
+        progress_data[row[0]] = {
+            "learned": row[1],
+            "concept_clear": row[2],
+            "hands_on": row[3],
+            "interview_ready": row[4],
+            "need_help": row[5]
+        }
 
     connection.close()
-
 
     return templates.TemplateResponse(
         request=request,
         name="topic.html",
         context={
-            "topic_id":
-                topic_id,
-
-            "topic":
-                topic,
-
-            "subtopics":
-                subtopics,
-
-            "student_name":
-                student_name,
-
-            "progress_data":
-                progress_data
+            "topic_id": topic_id,
+            "topic": topic,
+            "subtopics": subtopics,
+            "student_name": student_name,
+            "progress_data": progress_data
         }
     )
 
@@ -1214,55 +1431,67 @@ async def save_topic_progress(
     topic_id: int
 ):
 
-    student_cookie = request.cookies.get(
-        "student_name"
+    student_id = request.session.get(
+        "student_id"
     )
 
-
-    if not student_cookie:
+    if not student_id:
 
         return RedirectResponse(
             url="/",
             status_code=303
         )
 
-
-    student_name = unquote(
-        student_cookie
-    )
-
-
     form = await request.form()
-
 
     connection = get_connection()
     cursor = connection.cursor()
 
-
     # -----------------------------------------------------
-    # Ensure student exists
+    # Verify authenticated student.
+    # We DO NOT accept student_id/student_name from the form.
     # -----------------------------------------------------
-    cursor.execute("""
-        INSERT OR IGNORE INTO students (
-            student_name
-        )
-        VALUES (?)
-    """, (
-        student_name,
-    ))
-
-
     cursor.execute("""
         SELECT id
         FROM students
-        WHERE student_name = ?
+        WHERE id = ?
     """, (
-        student_name,
+        student_id,
     ))
 
+    student = cursor.fetchone()
 
-    student_id = cursor.fetchone()[0]
+    if not student:
 
+        connection.close()
+        request.session.clear()
+
+        return RedirectResponse(
+            url="/",
+            status_code=303
+        )
+
+    student_id = student[0]
+
+    # -----------------------------------------------------
+    # Verify topic exists
+    # -----------------------------------------------------
+    cursor.execute("""
+        SELECT id
+        FROM topics
+        WHERE id = ?
+    """, (
+        topic_id,
+    ))
+
+    if not cursor.fetchone():
+
+        connection.close()
+
+        return RedirectResponse(
+            url="/",
+            status_code=303
+        )
 
     # -----------------------------------------------------
     # Get subtopics only for selected main topic
@@ -1275,15 +1504,14 @@ async def save_topic_progress(
         topic_id,
     ))
 
-
     subtopic_ids = [
         row[0]
         for row in cursor.fetchall()
     ]
 
-
     # -----------------------------------------------------
-    # Insert or update each subtopic
+    # Insert or update each subtopic for ONLY the
+    # authenticated student
     # -----------------------------------------------------
     for subtopic_id in subtopic_ids:
 
@@ -1292,30 +1520,25 @@ async def save_topic_progress(
             in form
         )
 
-
         concept_clear = (
             f"concept_clear_{subtopic_id}"
             in form
         )
-
 
         hands_on = (
             f"hands_on_{subtopic_id}"
             in form
         )
 
-
         interview_ready = (
             f"interview_ready_{subtopic_id}"
             in form
         )
 
-
         need_help = (
             f"need_help_{subtopic_id}"
             in form
         )
-
 
         cursor.execute("""
             INSERT INTO student_progress (
@@ -1336,7 +1559,6 @@ async def save_topic_progress(
             )
 
             DO UPDATE SET
-
                 learned =
                     excluded.learned,
 
@@ -1361,13 +1583,10 @@ async def save_topic_progress(
             need_help
         ))
 
-
     connection.commit()
     connection.close()
-
 
     return RedirectResponse(
         url=f"/topic/{topic_id}",
         status_code=303
     )
-
